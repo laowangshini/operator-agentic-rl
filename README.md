@@ -1,4 +1,4 @@
-[**🇨🇳 中文**](README.md) | [**🏗️ 设计文档**](operator-agentic-rl-design-2026-12-16.md) | [**🧭 Infra 指南**](INFRA_GUIDE.md) | [**💬 Issues**](https://github.com/laowangshini/operator-agentic-rl/issues)
+[**🇨🇳 中文**](README.md) | [**💬 Issues**](https://github.com/laowangshini/operator-agentic-rl/issues) | [**⭐ Star**](https://github.com/laowangshini/operator-agentic-rl)
 
 <div align="center">
   <h1>🤖 Operator Agentic RL</h1>
