@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv*/
+venv/
+models/
+runtime/
+runs/
+outputs/
+data/operator-v3/
+data/operator-sft/
+data/operator-native-v3/
+data/*.parquet
+results/*
+!results/figures/
+results/figures/*
+!results/figures/operator_agentic_rl_pipeline.png
+*.log
