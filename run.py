@@ -99,8 +99,11 @@ def main():
                     cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 if prep.returncode:
                     raise SystemExit('SFT 数据生成失败：' + prep.stdout[-2000:])
-            command = [
-                args.python, '-m', 'verl.trainer.fsdp_sft_trainer',
+            torchrun = Path(args.python).with_name('torchrun')
+            launcher = [str(torchrun)] if torchrun.exists() else [args.python, '-m', 'torch.distributed.run']
+            command = launcher + [
+                '--standalone', '--nnodes=1', '--nproc_per_node=1',
+                '-m', 'verl.trainer.fsdp_sft_trainer',
                 f'data.train_files={sft_data / "train.parquet"}',
                 f'data.val_files={sft_data / "dev.parquet"}',
                 'data.multiturn.enable=true',
