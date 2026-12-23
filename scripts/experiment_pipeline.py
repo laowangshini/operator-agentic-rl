@@ -50,14 +50,14 @@ def run_capture(cmd, cwd=None, timeout=30):
 def write_json(path: Path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + '.tmp')
-    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
     tmp.replace(path)
 
 
 def append_jsonl(path: Path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a', encoding='utf-8') as f:
-        f.write(json.dumps(value, ensure_ascii=False) + '\n')
+        f.write(json.dumps(value, ensure_ascii=False, default=str) + '\n')
 
 
 def git_info():
