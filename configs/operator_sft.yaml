@@ -11,7 +11,7 @@ data:
   multiturn:
     enable: true  # Multi-turn operator SFT dataset
     messages_key: messages
-  max_length: 6144
+  max_length: 4096
   truncation: error
   balance_dp_token: False
   chat_template: null
@@ -28,7 +28,7 @@ model:
     cpu_offload: False
     offload_params: False
   external_lib: null
-  enable_gradient_checkpointing: False
+  enable_gradient_checkpointing: True
   trust_remote_code: False
   lora_rank: 0  # Set to positive value to enable LoRA (e.g., 32)
   lora_alpha: 16  # LoRA scaling factor

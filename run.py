@@ -113,7 +113,7 @@ def main():
                 f'data.val_files={sft_data / "dev.parquet"}',
                 'data.multiturn.enable=true',
                 'data.multiturn.messages_key=messages',
-                'data.max_length=6144',
+                'data.max_length=4096',
                 f'model.partial_pretrain={args.model.resolve()}',
                 f'trainer.default_local_dir={output / "sft"}',
                 'trainer.project_name=operator-sft',
