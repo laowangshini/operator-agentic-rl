@@ -106,8 +106,10 @@ def main():
     p.add_argument('--split', choices=['dev', 'test'], default='dev')
     p.add_argument('--data-root', type=Path, help='默认使用项目内 data/，也可用 OPERATOR_DATA_ROOT 指定')
     a = p.parse_args()
-    if a.mode != 'evaluate' and (a.checkpoint or a.split == 'test'):
-        p.error('Checkpoint/test options are evaluation-only')
+    if a.mode == 'train' and a.split == 'test':
+        p.error('Test tasks cannot be used during training')
+    if a.mode == 'plan' and a.checkpoint:
+        p.error('Checkpoint is for train resume or evaluate only')
     if a.mode != 'plan' and (a.output is None or a.output.exists()):
         p.error('Use a new --output directory')
     if a.mode == 'plan':
@@ -145,7 +147,7 @@ def main():
         'actor_rollout_ref.rollout.max_model_len': 7168,
         'actor_rollout_ref.rollout.prompt_length': 6144,
         'actor_rollout_ref.rollout.response_length': 1024,
-        'actor_rollout_ref.rollout.max_num_seqs': 32,
+        'actor_rollout_ref.rollout.max_num_seqs': 48,
         'actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu': 1,
         'trainer.total_training_steps': 96, 'trainer.test_freq': 8, 'trainer.save_freq': 8,
         'trainer.max_actor_ckpt_to_keep': None, 'trainer.val_only': a.mode == 'evaluate',

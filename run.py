@@ -29,8 +29,10 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--execute', action='store_true')
     args = parser.parse_args()
-    if args.action in ('sft', 'train') and (args.checkpoint or args.split == 'test'):
-        parser.error('SFT/RL 训练只使用训练集和开发集。')
+    if args.action == 'sft' and (args.checkpoint or args.split == 'test'):
+        parser.error('SFT 训练只使用训练集和开发集。')
+    if args.action == 'train' and args.split == 'test':
+        parser.error('RL 训练只使用训练集和开发集；--checkpoint 可用于续训。')
     if args.action == 'export' and not args.checkpoint:
         parser.error('导出需要 --checkpoint。')
     if args.action != 'export' and not args.model:

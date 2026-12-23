@@ -111,16 +111,16 @@ actor_rollout_ref:
     prompt_length: 6144
     response_length: 1024
     dtype: bfloat16
-    gpu_memory_utilization: 0.2
+    gpu_memory_utilization: 0.30
     ignore_eos: false
     enforce_eager: true
     free_cache_engine: true
     load_format: dummy_dtensor
     layered_summon: false
     tensor_model_parallel_size: 1
-    max_num_batched_tokens: 7168
+    max_num_batched_tokens: 16384
     max_model_len: 7168
-    max_num_seqs: 2
+    max_num_seqs: 48
     log_prob_micro_batch_size: null
     log_prob_micro_batch_size_per_gpu: 1
     log_prob_use_dynamic_bsz: false
