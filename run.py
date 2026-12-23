@@ -99,11 +99,16 @@ def main():
                     cwd=PROJECT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 if prep.returncode:
                     raise SystemExit('SFT 数据生成失败：' + prep.stdout[-2000:])
-            torchrun = Path(args.python).with_name('torchrun')
-            launcher = [str(torchrun)] if torchrun.exists() else [args.python, '-m', 'torch.distributed.run']
-            command = launcher + [
-                '--standalone', '--nnodes=1', '--nproc_per_node=1',
-                '-m', 'verl.trainer.fsdp_sft_trainer',
+            # Single-process distributed init: the trainer calls
+            # torch.distributed.init_process_group() directly; provide the
+            # minimal env:// rendezvous variables for world_size=1.
+            env.setdefault('RANK', '0')
+            env.setdefault('LOCAL_RANK', '0')
+            env.setdefault('WORLD_SIZE', '1')
+            env.setdefault('MASTER_ADDR', '127.0.0.1')
+            env.setdefault('MASTER_PORT', '29500')
+            command = [
+                args.python, '-m', 'verl.trainer.fsdp_sft_trainer',
                 f'data.train_files={sft_data / "train.parquet"}',
                 f'data.val_files={sft_data / "dev.parquet"}',
                 'data.multiturn.enable=true',
