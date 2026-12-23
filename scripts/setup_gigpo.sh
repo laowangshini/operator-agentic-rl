@@ -31,8 +31,11 @@ command -v nvidia-smi >/dev/null || { echo 'An NVIDIA driver is required.' >&2; 
 command -v nvcc >/dev/null || { echo 'Expose CUDA toolkit nvcc on PATH for a possible FlashAttention source build.' >&2; exit 1; }
 "$base_python" -m venv "$env_dir"
 py="$env_dir/bin/python"
+# Upgrade pip first: old pip 24.0 has resolver conflicts with the pinned stack.
+"$py" -m pip install --upgrade pip
 "$py" -m pip install -c "$requirements" 'setuptools==79.0.1' 'wheel>=0.45,<0.46' packaging==25.0 ninja==1.13.2
-"$py" -m pip install -c "$requirements" torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+extra_index="${PIP_EXTRA_INDEX_URL:-https://pypi.org/simple}"
+"$py" -m pip install -c "$requirements" torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128 --extra-index-url "$extra_index"
 "$py" -m pip install -r "$requirements"
 export MAX_JOBS="${MAX_JOBS:-4}"
 "$py" -m pip install --no-build-isolation --no-deps flash-attn==2.7.4.post1
