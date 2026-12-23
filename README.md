@@ -207,6 +207,33 @@ data/
 - 失败步信用分配：负结果轨迹中，失败步后 token 梯度截断，失败前负优势单侧归零；
 - 碰撞率：同一任务组内随机两步 Anchor 相同的 pairwise 概率，低于 0.3 时提示标签过细。
 
+## 🧪 工程化实验与进度管理
+
+仓库提供 `scripts/experiment_pipeline.py`，把“环境自检 → SFT → GiGPO RL → 测试评测 → 导出”串成可恢复、可审计的实验流水线：
+
+```bash
+python3 scripts/experiment_pipeline.py --help
+
+# 正式运行：自动创建 outputs/runs/<run-name>/，不覆盖历史 run
+python3 scripts/experiment_pipeline.py --run-name operator-rl-v1 \
+  --python /root/autodl-tmp/envs/operator-gigpo/bin/python \
+  --model /root/autodl-tmp/models/operator-base \
+  --outputs outputs --execute
+```
+
+每次运行会自动保存：
+
+- `metadata.json`：git commit / diff / 分支、配置与数据 SHA-256、模型文件指纹、pip freeze、GPU/CPU/磁盘信息；
+- `pipeline-state.json`：每个阶段的运行状态、PID、命令、日志路径、耗时；
+- `logs/`：每个阶段的完整日志和 `gpu-<stage>.jsonl`（GPU 利用率、显存、功耗采样）；
+- `summary.json` / `SUMMARY.md`：全流程指标汇总；
+- `snapshots/`：源码归档与工作区 diff，保证实验可复现；
+- `outputs/experiment-registry.jsonl`：所有运行 append-only 记录。
+
+中断后可使用相同 `--run-name --resume` 跳过已完成阶段；RL 续训可通过 `--resume-checkpoint <global_step>` 传入检查点，旧尝试目录会自动保留为 `*-retry-N`。
+
+GPU 配置已针对单卡 H20 96GB 调整：`gpu_memory_utilization=0.30`、`max_num_batched_tokens=16384`、`max_num_seqs=48`，兼顾训练 rollout 和 192/384 题开发/测试评测的并发。
+
 ## 🧱 Project Structure
 
 ```text
