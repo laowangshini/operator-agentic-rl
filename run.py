@@ -109,6 +109,8 @@ def main():
             env.setdefault('MASTER_PORT', '29500')
             command = [
                 args.python, '-m', 'verl.trainer.fsdp_sft_trainer',
+                '--config-path', str(PROJECT / 'configs'),
+                '--config-name', 'operator_sft',
                 f'data.train_files={sft_data / "train.parquet"}',
                 f'data.val_files={sft_data / "dev.parquet"}',
                 'data.multiturn.enable=true',
