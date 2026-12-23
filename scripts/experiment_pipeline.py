@@ -204,7 +204,6 @@ def run_stage(name, command, stage_out: Path, run_root: Path, state, state_path:
     env.update({
         'PYTHONUNBUFFERED': '1',
         'CUDA_VISIBLE_DEVICES': '0',
-        'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True',
         'HF_HUB_OFFLINE': '1',
         'HF_DATASETS_OFFLINE': '1',
         'TOKENIZERS_PARALLELISM': 'false',
