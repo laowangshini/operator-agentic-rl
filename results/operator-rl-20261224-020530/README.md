@@ -1,5 +1,7 @@
 # Experiment Results: operator-rl-20261224-020530
 
+> 📊 **完整图解版分析**：[`analysis/analysis.md`](analysis/analysis.md)（含 9 张训练/评测/失败模式/家族拆分图表）
+
 - **Status**: completed
 - **Finished**: 2026-12-24 20:10 CST (`2026-12-24T12:10:37Z`)
 - **Model**: Qwen3-4B-Instruct-2507 (`operator-base`)
@@ -110,7 +112,9 @@ From the resumed training segment (`train-retry-3`):
 1. Agentic SFT alone did not produce test successes (0/384), although it nearly doubled
    compile-pass count versus base (22 vs 13).
 2. GiGPO RL produced a clear jump: 26.3% test pass rate and 1.772x mean speedup on solved
-   hard unseen tasks, with fewer tool calls than base/SFT.
+   hard unseen tasks, with fewer tool calls than base/SFT. However, the gain is highly
+   concentrated: 100 of the 101 successes are `fused_add_rmsnorm` (78.1% pass rate),
+   while `matmul_bias_relu` has 1/128 and `flash_attention` has 0/128.
 3. Most test failures are still compile failures, so future work should focus on
    compile-error recovery, hard-task training coverage, and potentially more rollouts per
    task or coarser GiGPO anchors.

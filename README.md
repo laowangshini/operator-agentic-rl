@@ -329,11 +329,14 @@ Agentic SFT → GiGPO RL（96 updates，4 任务/批 × 8 轨迹/任务）→ �
 
 - RL 在 101 道成功任务上的 speedup 范围为 1.555x ~ 2.044x，中位数 1.795x，全部超过 1.2x；
 - 剩余失败主要集中在编译阶段（256 / 384 未通过编译），其次为编译通过但对拍未通过（27 / 384）；
+- 按未见算子家族拆分：`fused_add_rmsnorm` 通过 100/128（78.1%），`matmul_bias_relu` 通过 1/128，`flash_attention` 通过 0/128——RL 收益仍高度集中在单一未见家族，跨家族泛化是后续重点；
 - 训练 reward 从 step 1 的 `-0.263` 提升到 step 96 的 `1.506`，平均 response 长度从约 296 token 降到约 50 token；
 - GiGPO train step 匹配率 97.9%，pair collision rate 24.5%，分组机制有效但 anchor 仍偏细，存在继续优化空间。
 
 完整表格、速度分布、失败模式分解和数据文件见
-[`results/operator-rl-20261224-020530/`](results/operator-rl-20261224-020530/README.md)。
+[`results/operator-rl-20261224-020530/`](results/operator-rl-20261224-020530/README.md)；
+含 9 张图表的完整图解分析见
+[`analysis/analysis.md`](results/operator-rl-20261224-020530/analysis/analysis.md)。
 
 ## 🗺️ Roadmap
 

@@ -53,7 +53,30 @@
       "test_score": -0.5819,
       "compile_passed": 128,
       "invalid_attempts": 1810,
-      "actions": 2644
+      "actions": 2644,
+      "family_breakdown": {
+        "fused_add_rmsnorm": {
+          "tasks": 128,
+          "compile_passed": 127,
+          "correctness_passed": 100,
+          "pass_rate": 0.78125,
+          "avg_speedup_on_solved": 1.773
+        },
+        "matmul_bias_relu": {
+          "tasks": 128,
+          "compile_passed": 1,
+          "correctness_passed": 1,
+          "pass_rate": 0.0078125,
+          "avg_speedup_on_solved": 1.753
+        },
+        "flash_attention": {
+          "tasks": 128,
+          "compile_passed": 0,
+          "correctness_passed": 0,
+          "pass_rate": 0.0,
+          "avg_speedup_on_solved": 0.0
+        }
+      }
     }
   },
   "speedup_distribution_on_passed": {
@@ -74,5 +97,7 @@
   "export": {
     "format": "HuggingFace merged model",
     "size_gb": 8.3
-  }
+  },
+  "report": "analysis/analysis.md",
+  "figures": 9
 }
