@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import signal
 from pathlib import Path
 import sys
@@ -42,6 +43,48 @@ def ensure_data(root):
         build(env_data)
     from native_adapter import export_rows
     export_rows(env_data, root / 'operator-native-v3', splits=('train', 'dev', 'test'))
+
+
+def seed_resume_state(output, checkpoint):
+    """Carry development history and the previous best checkpoint into a resumed run."""
+    previous = checkpoint.parent
+    selection = previous / 'development-selection.json'
+    if not selection.is_file():
+        return None
+    output = output.resolve()
+    target = output / 'development-selection.json'
+    shutil.copy2(selection, target)
+    metrics = previous / 'training-metrics.jsonl'
+    if metrics.is_file():
+        resume_step = int(checkpoint.name.rsplit('_', 1)[1])
+        kept = []
+        for line in metrics.read_text(encoding='utf-8').splitlines():
+            if not line.strip():
+                continue
+            try:
+                step = int(json.loads(line).get('step', -1))
+            except (ValueError, TypeError):
+                continue
+            if step <= resume_step:
+                kept.append(line)
+        if kept:
+            (output / 'training-metrics.jsonl').write_text('\n'.join(kept) + '\n', encoding='utf-8')
+    try:
+        data = json.loads(selection.read_text(encoding='utf-8'))
+        best_step = data.get('best_step')
+    except (OSError, ValueError):
+        best_step = None
+    if best_step is not None:
+        source = previous / f'global_step_{best_step}'
+        destination = output / f'global_step_{best_step}'
+        if (source / 'actor').is_dir() and not destination.exists():
+            try:
+                shutil.copytree(source, destination, copy_function=os.link)
+            except OSError:
+                if destination.exists():
+                    shutil.rmtree(destination)
+                shutil.copytree(source, destination)
+    return target
 
 
 def summarize_collisions(trace_root, output_path):
@@ -155,14 +198,18 @@ def main():
         'env.operator.evaluation_split': a.split,
     }.items():
         OmegaConf.update(config, key, value, force_add=True)
+    resume_selection = None
     if a.checkpoint:
         checkpoint = a.checkpoint.resolve()
         if not (checkpoint / 'actor').is_dir():
             p.error('Expected a native global_step checkpoint')
         config.trainer.resume_mode = 'resume_path'
         config.trainer.resume_from_path = str(checkpoint)
+        resume_selection = seed_resume_state(a.output, checkpoint)
 
     os.environ.update(HF_HUB_OFFLINE='1', HF_DATASETS_OFFLINE='1', TOKENIZERS_PARALLELISM='false')
+    if resume_selection is not None:
+        os.environ['OPERATOR_RESUME_SELECTION'] = str(resume_selection)
     trace = str(a.output.resolve() / 'episodes')
     os.environ['OPERATOR_TRACE_DIR'] = trace
     settings = a.output.resolve() / 'early-stop-config.json'
@@ -181,6 +228,8 @@ def main():
         'HF_DATASETS_OFFLINE': '1',
         'TOKENIZERS_PARALLELISM': 'false',
     }
+    if resume_selection is not None:
+        env['OPERATOR_RESUME_SELECTION'] = str(resume_selection)
     config.ray_init.runtime_env.env_vars = env
     config.ray_init._temp_dir = '/tmp/operator-gigpo-ray'
     config.trainer.default_local_dir = str(a.output.resolve())

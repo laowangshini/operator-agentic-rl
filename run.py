@@ -140,7 +140,9 @@ def main():
                                          stderr=subprocess.STDOUT, start_new_session=True)
                 state['pid'] = child.pid
                 (output / 'state.json').write_text(json.dumps(state, indent=2), encoding='utf-8')
-                code = child.wait(timeout=21600 if args.action in ('sft', 'train') else 7200)
+                default_timeout = 86400 if args.action in ('sft', 'train') else 7200
+                timeout = int(os.environ.get('OPERATOR_STAGE_TIMEOUT_SECONDS', default_timeout))
+                code = child.wait(timeout=None if timeout <= 0 else timeout)
                 state.update(status='completed' if code == 0 else 'failed', exit_code=code)
         except BaseException as error:
             state.update(status='interrupted', error=type(error).__name__)

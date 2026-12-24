@@ -24,6 +24,35 @@ def install():
     config = json.loads(Path(os.environ['OPERATOR_STUDY_CONFIG']).read_text())
     context = {'stop_step': None, 'saved': False, 'best': None, 'best_step': 0,
                'best_passed': -1, 'stale': 0, 'history': []}
+    # Seeded by run_experiment.py when continuing from a native RL checkpoint so
+    # development history, early-stop patience and the previous best checkpoint
+    # survive across resumed training attempts.
+    resume_selection = os.environ.get('OPERATOR_RESUME_SELECTION')
+    if resume_selection and Path(resume_selection).is_file():
+        try:
+            previous = json.loads(Path(resume_selection).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            previous = {}
+        history = previous.get('history') or []
+        if isinstance(history, list):
+            context['history'] = [row for row in history if isinstance(row, dict)]
+            ranks = []
+            for row in context['history']:
+                passed = int(row.get('correctness_passed', 0) or 0)
+                speedup = float(row.get('avg_speedup', 0.0) or 0.0)
+                actions = int(row.get('actions', 0) or 0)
+                ranks.append(((passed, speedup, -actions), int(row.get('step', 0) or 0)))
+            if ranks:
+                best_rank, _ = max(ranks, key=lambda item: item[0])
+                context['best'] = best_rank
+                recorded_step = previous.get('best_step')
+                context['best_step'] = int(recorded_step) if recorded_step is not None else max(
+                    ranks, key=lambda item: item[0])[1]
+                context['best_passed'] = max(rank[0][0] for rank in ranks)
+                for row in reversed(context['history']):
+                    if 'stale_checks' in row:
+                        context['stale'] = int(row.get('stale_checks', 0) or 0)
+                        break
     original_validate, original_save, original_fit, original_log = \
         cls._validate, cls._save_checkpoint, cls.fit, Tracking.log
 
