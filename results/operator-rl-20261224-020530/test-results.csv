@@ -1,0 +1,4 @@
+model,split,tasks,compile_passed,correctness_passed,pass_rate,avg_speedup_on_passed,test_score,avg_tool_calls,invalid_attempts,actions
+base,test,384,13,0,0.0,0.0,-1.1439,7.9505,1131,3065
+sft,test,384,22,0,0.0,0.0,-1.1288,7.9401,2884,3067
+rl_step_72,test,384,128,101,0.26302084,1.77236,-0.5819,6.2318,1810,2644

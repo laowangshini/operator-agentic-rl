@@ -14,4 +14,6 @@ results/*
 !results/figures/
 results/figures/*
 !results/figures/operator_agentic_rl_pipeline.png
+!results/operator-rl-20261224-020530/
+!results/operator-rl-20261224-020530/**
 *.log

@@ -1,0 +1,78 @@
+{
+  "run_name": "operator-rl-20261224-020530",
+  "finished_at": "2026-12-24T12:10:37Z",
+  "status": "completed",
+  "data": {
+    "train": 3072,
+    "dev": 192,
+    "test": 384,
+    "test_difficulty": "hard",
+    "dev_difficulty": {
+      "easy": 64,
+      "medium": 64,
+      "hard": 64
+    }
+  },
+  "training": {
+    "method": "GiGPO agentic RL",
+    "maximum_updates": 96,
+    "development_every": 8,
+    "minimum_updates": 24,
+    "patience": 3,
+    "tasks_per_batch": 4,
+    "trajectories_per_task": 8,
+    "max_steps": 8
+  },
+  "best_checkpoint": {
+    "step": 72,
+    "dev_passed": 150,
+    "dev_cases": 192,
+    "dev_pass_rate": 0.78125,
+    "dev_avg_speedup": 1.723153
+  },
+  "test_results": {
+    "base": {
+      "correctness_passed": 0,
+      "tasks": 384,
+      "test_score": -1.1439,
+      "compile_passed": 13
+    },
+    "sft": {
+      "correctness_passed": 0,
+      "tasks": 384,
+      "test_score": -1.1288,
+      "compile_passed": 22
+    },
+    "rl_step_72": {
+      "correctness_passed": 101,
+      "tasks": 384,
+      "pass_rate": 0.2630208333333333,
+      "avg_speedup_mean": 1.77236,
+      "avg_speedup_median": 1.795,
+      "avg_speedup_max": 2.044,
+      "test_score": -0.5819,
+      "compile_passed": 128,
+      "invalid_attempts": 1810,
+      "actions": 2644
+    }
+  },
+  "speedup_distribution_on_passed": {
+    "n": 101,
+    "min": 1.555,
+    "median": 1.795,
+    "mean": 1.772,
+    "p90": 1.939,
+    "max": 2.044,
+    "all_gt_1_2x": true
+  },
+  "collision_summary": {
+    "train_batches": 31,
+    "step_match_rate": 0.978983,
+    "collision_rate": 0.244752,
+    "warning": "collision rate below 0.3"
+  },
+  "export": {
+    "format": "HuggingFace merged model",
+    "size_gb": 8.3
+  }
+}
