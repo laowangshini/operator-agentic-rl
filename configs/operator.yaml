@@ -5,7 +5,7 @@ data:
   val_files: data/operator-native-v3/dev.parquet
   prompt_key: prompt
   reward_fn_key: data_source
-  max_prompt_length: 6144
+  max_prompt_length: 10240
   max_response_length: 1024
   train_batch_size: 4
   val_batch_size: 6
@@ -108,7 +108,7 @@ actor_rollout_ref:
     top_k: -1
     top_p: 1
     use_fire_sampling: false
-    prompt_length: 6144
+    prompt_length: 10240
     response_length: 1024
     dtype: bfloat16
     gpu_memory_utilization: 0.30
@@ -119,7 +119,7 @@ actor_rollout_ref:
     layered_summon: false
     tensor_model_parallel_size: 1
     max_num_batched_tokens: 16384
-    max_model_len: 7168
+    max_model_len: 11264
     max_num_seqs: 48
     log_prob_micro_batch_size: null
     log_prob_micro_batch_size_per_gpu: 1

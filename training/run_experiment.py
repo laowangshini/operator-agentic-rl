@@ -141,11 +141,11 @@ def main():
         OmegaConf.update(config, field, model_path)
 
     for key, value in {
-        'data.max_prompt_length': 6144, 'data.max_response_length': 1024,
+        'data.max_prompt_length': 10240, 'data.max_response_length': 1024,
         'data.val_batch_size': 192 if a.split == 'dev' else 384,
         'actor_rollout_ref.model.use_remove_padding': True,
-        'actor_rollout_ref.rollout.max_model_len': 7168,
-        'actor_rollout_ref.rollout.prompt_length': 6144,
+        'actor_rollout_ref.rollout.max_model_len': 11264,
+        'actor_rollout_ref.rollout.prompt_length': 10240,
         'actor_rollout_ref.rollout.response_length': 1024,
         'actor_rollout_ref.rollout.max_num_seqs': 48,
         'actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu': 1,
